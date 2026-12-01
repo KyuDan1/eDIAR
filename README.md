@@ -119,10 +119,11 @@ Install with `pip install -r requirements.txt`.
 | System | VoxConverse | AMI | ICSI | LibriSpeech-OpenSpk |
 |---|---|---|---|---|
 | Streaming Sortformer 4spk v2.1 | 14.1 | 8.3 | 27.7 | 41.4 |
-| Nemotron-3 head (8 slots) | 6.4 | 9.3 | 27.4 | 19.8 |
-| **This repository** (after revision) | 5.8 | 9.1 | 27.4 | 16.4 |
+| Nemotron-3 head (8 slots) | 4.2 | 6.4 | 23.2 | 19.9 |
+| **This repository** (after revision) | 3.6 | 6.4 | 23.2 | 16.5 |
 
 Numbers are generated from the result files of the accompanying paper (cropped sessions of 7-8 minutes; 44 / 16 / 15 / 18 sessions).
+They were re-computed after fixing a scoring bug in which simultaneous speakers overwrote each other in `frames_to_annotation()` (see `eval/README.md`); earlier versions of this table (Nemotron-3 head 6.4 / 9.3 / 27.4 / 19.8, this repository 5.8 / 9.1 / 27.4 / 16.4) under-reported overlapped speech for all frame-level systems. AMI and ICSI are now level with the Nemotron-3 head (within 0.2 points).
 
 What this gives you:
 
