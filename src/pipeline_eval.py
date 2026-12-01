@@ -181,7 +181,10 @@ def frames_to_annotation(frame_spks: list[list[int]], stride_sec: float = 0.08, 
         t0 = t * stride_sec
         t1 = (t + 1) * stride_sec
         for lab in labs:
-            hyp[Segment(t0, t1)] = f"spk_{lab}"
+            # One track per speaker: without an explicit track, simultaneous speakers in the same
+            # frame share the default track and overwrite each other, which drops overlapped speech.
+            label = f"spk_{lab}"
+            hyp[Segment(t0, t1), label] = label
     if collar_support > 0:
         hyp = hyp.support(collar=collar_support)
     return hyp
