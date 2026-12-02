@@ -9,16 +9,16 @@ speaker ids to the slots of the head.
 
 [Paper](https://arxiv.org/abs/2611.18529) · [Run the live microphone demo](https://github.com/KyuDan1/eDIAR#run-the-original-live-server-locally) · [Precomputed playback demo](https://kyudan1.github.io/eDIAR/)
 
-![eDIAR results table](eDIAR_result.png)
+[Benchmark results (re-scored)](#results-streaming-104-s-input-buffer-der--collar-025-s-overlap-scored)
 
 ## Hosted playback demo
 
 Open the [precomputed playback demo](https://kyudan1.github.io/eDIAR/) to replay five sample conversations and compare diarization results.
-The self-contained page in `docs/index.html` embeds the audio, results, and figures; no GPU or Python server is needed.
+The hosted demo needs no GPU or Python server. For local playback, run `python -m http.server --directory docs` and open http://localhost:8000/.
 This is precomputed playback, not live microphone inference.
 
 GitHub Pages publishes `main` → `/docs` (Settings → Pages → Deploy from a branch).
-Push changes to `docs/index.html` to update the hosted page. You can also open that file directly in a browser.
+`docs/index.html` loads the original audio and replay timelines from the same-origin `docs/replay-source.txt` data asset. The replay does not display the historical scores in that asset.
 
 ## Live microphone demo — run on your own GPU
 
@@ -119,11 +119,20 @@ Install with `pip install -r requirements.txt`.
 | System | VoxConverse | AMI | ICSI | LibriSpeech-OpenSpk |
 |---|---|---|---|---|
 | Streaming Sortformer 4spk v2.1 | 14.1 | 8.3 | 27.7 | 41.4 |
-| Nemotron-3 head (8 slots) | 4.2 | 6.4 | 23.2 | 19.9 |
-| **This repository** (after revision) | 3.6 | 6.4 | 23.2 | 16.5 |
+| Nemotron-3 head (8 slots) | 4.2 | **6.4** | **23.2** | 19.9 |
+| **eDIAR (after revision)** | **3.6** | **6.4** | **23.2** | **16.5** |
 
-Numbers are generated from the result files of the accompanying paper (cropped sessions of 7-8 minutes; 44 / 16 / 15 / 18 sessions).
-They were re-computed after fixing a scoring bug in which simultaneous speakers overwrote each other in `frames_to_annotation()` (see `eval/README.md`); earlier versions of this table (Nemotron-3 head 6.4 / 9.3 / 27.4 / 19.8, this repository 5.8 / 9.1 / 27.4 / 16.4) under-reported overlapped speech for all frame-level systems. AMI and ICSI are now level with the Nemotron-3 head (within 0.2 points).
+## Results (non-streaming, whole session, DER %)
+
+| System | VoxConverse | AMI | ICSI | LibriSpeech-OpenSpk |
+|---|---|---|---|---|
+| Nemotron-3 head (8 slots, 30.4 s) | 3.28 | 6.07 | 22.50 | 18.16 |
+| **eDIAR** | **2.31** | **6.05** | **22.40** | **8.55** |
+
+Both tables report mean per-recording DER with a 0.25 s collar and overlapped speech scored, across 44 VoxConverse, 16 AMI, 15 ICSI, and 18 LibriSpeech-OpenSpk sessions.
+The frame-to-annotation conversion now [preserves simultaneous speakers](eval/README.md#note-on-overlapped-speech-fixed-in-befc8f0).
+AMI and ICSI remain close to the Nemotron-3 head; the larger gains are on VoxConverse and LibriSpeech-OpenSpk.
+Only verified rows and settings are shown. See [arXiv v1](https://arxiv.org/abs/2611.18529v1) for the historical tables and figures, not current scores.
 
 What this gives you:
 
